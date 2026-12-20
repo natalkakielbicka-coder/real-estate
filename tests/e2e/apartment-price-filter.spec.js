@@ -28,3 +28,29 @@ test('clears the price limit while keeping the availability filter', async ({
   )
   await expect.poll(readResultCount).toBeGreaterThan(countWithPriceLimit)
 })
+
+test('restores apartment results after clearing filters from the empty state', async ({
+  page
+}) => {
+  await page.goto('mieszkania?maxPrice=1000')
+
+  const emptyHeading = page.getByRole('heading', {
+    name: 'Brak mieszkań spełniających kryteria',
+    exact: true
+  })
+  const exportButton = page.getByRole('button', {
+    name: 'Pobierz CSV',
+    exact: true
+  })
+
+  await expect(emptyHeading).toBeVisible()
+  await expect(exportButton).toBeDisabled()
+
+  await page
+    .getByRole('button', { name: 'Wyczyść wszystkie filtry', exact: true })
+    .click()
+
+  await expect(page).toHaveURL((url) => !url.searchParams.has('maxPrice'))
+  await expect(emptyHeading).toHaveCount(0)
+  await expect(exportButton).toBeEnabled()
+})
