@@ -26,7 +26,10 @@ defineProps({
 
 <template>
   <div
-    class="overflow-x-auto bg-panel shadow-[0_14px_45px_rgba(23,63,53,0.08)]"
+    class="overflow-x-auto bg-panel shadow-[0_14px_45px_rgba(23,63,53,0.08)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+    tabindex="0"
+    role="region"
+    aria-label="Tabela mieszkań"
   >
     <table class="w-full min-w-[950px] border-collapse">
       <thead>
