@@ -54,3 +54,42 @@ test('restores apartment results after clearing filters from the empty state', a
   await expect(emptyHeading).toHaveCount(0)
   await expect(exportButton).toBeEnabled()
 })
+
+test('keeps apartment filters when switching from grid to table', async ({
+  page
+}) => {
+  await page.goto('mieszkania?status=available&maxPrice=650000')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  const gridButton = viewSwitcher.getByRole('button', {
+    name: 'Grid',
+    exact: true
+  })
+  const tableButton = viewSwitcher.getByRole('button', {
+    name: /^(Table|Tabela)$/i
+  })
+  const exportCount = page
+    .getByRole('button', { name: 'Pobierz CSV', exact: true })
+    .locator('span[aria-hidden="true"]')
+
+  await gridButton.click()
+  await expect(gridButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(exportCount).toHaveText(/^\s*\(\d+\)\s*$/)
+
+  const countInGrid = (await exportCount.innerText()).trim()
+
+  await tableButton.click()
+
+  await expect(tableButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('region', { name: 'Tabela mieszkań' })
+  ).toBeVisible()
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get('status') === 'available' &&
+      url.searchParams.get('maxPrice') === '650000'
+  )
+  await expect(exportCount).toHaveText(countInGrid)
+})
