@@ -1837,6 +1837,12 @@ const getOffersLabel = (count) => {
               @click="downloadApartmentCsv(sortedApartments)"
             >
               Pobierz CSV
+              <span
+                v-if="sortedApartments.length"
+                aria-hidden="true"
+              >
+                ({{ sortedApartments.length }})
+              </span>
             </button>
 
             <div
