@@ -1837,29 +1837,31 @@ const getOffersLabel = (count) => {
               </template>
             </p>
 
-            <button
-              v-if="minPrice !== null || maxPrice !== null"
-              type="button"
-              class="min-h-11 self-start px-3 text-xs font-semibold text-brand underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xl:self-center"
-              @click="clearPriceRange"
-            >
-              Usuń filtr ceny
-            </button>
-
-            <button
-              type="button"
-              class="min-h-11 self-start rounded-[3px] border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-brand xl:self-center"
-              :disabled="sortedApartments.length === 0"
-              @click="downloadApartmentCsv(sortedApartments)"
-            >
-              Pobierz CSV
-              <span
-                v-if="sortedApartments.length"
-                aria-hidden="true"
+            <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+              <button
+                v-if="minPrice !== null || maxPrice !== null"
+                type="button"
+                class="min-h-11 self-start px-3 text-xs font-semibold text-brand underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xl:self-center"
+                @click="clearPriceRange"
               >
-                ({{ sortedApartments.length }})
-              </span>
-            </button>
+                Usuń filtr ceny
+              </button>
+
+              <button
+                type="button"
+                class="min-h-11 self-start rounded-[3px] border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-brand xl:self-center"
+                :disabled="sortedApartments.length === 0"
+                @click="downloadApartmentCsv(sortedApartments)"
+              >
+                Pobierz CSV
+                <span
+                  v-if="sortedApartments.length"
+                  aria-hidden="true"
+                >
+                  ({{ sortedApartments.length }})
+                </span>
+              </button>
+            </div>
 
             <div
               class="flex max-w-full flex-wrap gap-1 self-start rounded-[3px] bg-page p-1"
