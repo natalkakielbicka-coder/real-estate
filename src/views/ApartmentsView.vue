@@ -14,6 +14,7 @@ import { apartmentStatusClasses } from '../constants/apartmentStatuses'
 import { getApartmentsLabel, getFloorLabel } from '../utils/apartmentFormatters'
 gsap.registerPlugin(Flip)
 import { useSavedSearches } from '../composables/useSavedSearches'
+import { downloadApartmentCsv } from '../utils/downloadApartmentCsv'
 
 import { useToastStore } from '../stores/toast'
 const { showToast } = useToastStore()
@@ -1825,6 +1826,14 @@ const getOffersLabel = (count) => {
                 {{ getApartmentsLabel(sortedApartments.length) }}
               </template>
             </p>
+
+            <button
+              type="button"
+              class="apartment-export-button"
+              @click="downloadApartmentCsv(sortedApartments)"
+            >
+              Pobierz CSV
+            </button>
 
             <div
               class="flex max-w-full flex-wrap gap-1 self-start rounded-[3px] bg-page p-1"
