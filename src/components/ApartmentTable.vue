@@ -184,4 +184,16 @@ td small {
   color: var(--color-text-muted);
   font-size: 9px;
 }
+
+thead th:first-child,
+tbody td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: inset -1px 0 0 var(--color-border);
+}
+
+tbody td:first-child {
+  background-color: var(--color-background);
+}
 </style>
