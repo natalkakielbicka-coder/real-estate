@@ -411,6 +411,13 @@ const priceToInput = ref(maxPriceFromQuery ?? '')
 const minPrice = ref(minPriceFromQuery)
 const maxPrice = ref(maxPriceFromQuery)
 
+const clearPriceRange = () => {
+  minPrice.value = null
+  maxPrice.value = null
+  priceFromInput.value = ''
+  priceToInput.value = ''
+}
+
 const formatPrice = (price) => {
   return new Intl.NumberFormat('pl-PL').format(price)
 }
@@ -1829,6 +1836,15 @@ const getOffersLabel = (count) => {
                 {{ getApartmentsLabel(sortedApartments.length) }}
               </template>
             </p>
+
+            <button
+              v-if="minPrice !== null || maxPrice !== null"
+              type="button"
+              class="min-h-11 self-start px-3 text-xs font-semibold text-brand underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand xl:self-center"
+              @click="clearPriceRange"
+            >
+              Usuń filtr ceny
+            </button>
 
             <button
               type="button"
