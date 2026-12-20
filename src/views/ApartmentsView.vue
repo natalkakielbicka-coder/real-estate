@@ -1774,6 +1774,9 @@ const getOffersLabel = (count) => {
             class="mb-4 flex flex-wrap items-center gap-2"
             aria-label="Aktywne filtry"
           >
+            <h2 class="m-0 basis-full text-xs font-semibold text-muted">
+              Aktywne filtry
+            </h2>
             <button
               v-for="filter in activeFilters"
               :key="filter.id"
