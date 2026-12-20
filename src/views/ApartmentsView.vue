@@ -2066,7 +2066,7 @@ const getOffersLabel = (count) => {
 
           <div
             v-else
-            class="flex min-h-[480px] flex-col items-center justify-center bg-panel p-[60px] text-center max-xs:min-h-[400px] max-xs:px-5 max-xs:py-10"
+            class="flex min-h-[480px] flex-col items-center justify-center bg-panel p-[60px] text-center max-xs:min-h-0 max-xs:px-5 max-xs:py-8"
           >
             <span
               class="mb-[25px] grid h-[100px] w-[100px] place-items-center rounded-full bg-page font-display text-[54px] text-gold"
