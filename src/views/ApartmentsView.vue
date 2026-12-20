@@ -1830,6 +1830,7 @@ const getOffersLabel = (count) => {
             <button
               type="button"
               class="apartment-export-button"
+              :disabled="sortedApartments.length === 0"
               @click="downloadApartmentCsv(sortedApartments)"
             >
               Pobierz CSV
