@@ -1807,7 +1807,7 @@ const getOffersLabel = (count) => {
           >
             <p class="mb-0 text-xs text-muted">
               <template v-if="usesPagination && sortedApartments.length > 0">
-                Pokazano
+                {{ viewMode === 'table' ? 'Wiersze' : 'Pokazano' }}
 
                 <strong class="text-sm text-brand">
                   {{ paginationRange.start }}–{{ paginationRange.end }}
