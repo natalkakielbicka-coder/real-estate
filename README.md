@@ -28,6 +28,22 @@ A frontend application for a real estate developer, built with Vue 3. It lets us
 - adding apartments to comparison,
 - favourites and comparison synced across views.
 
+#### CSV export
+
+Use **Pobierz CSV** to download `mieszkania.csv`. The file includes all
+apartments matching the active filters, in the selected sort order, across
+all result pages. The button is disabled when there are no results.
+
+The CSV uses semicolons and UTF-8 with a BOM. It includes the apartment number,
+development, floor, room count, area, price, price per square metre and status.
+
+#### Table controls
+
+On narrow screens, scroll horizontally to see the remaining columns.
+The **Lokal** column stays visible while you scroll. With a keyboard,
+press Tab to focus the table’s scroll area and use the arrow keys to scroll.
+Press Tab again to reach the first action in the table.
+
 ### Apartment details
 
 - photo gallery built with Swiper,
