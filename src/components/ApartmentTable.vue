@@ -32,6 +32,9 @@ defineProps({
     aria-label="Tabela mieszkań"
   >
     <table class="w-full min-w-[950px] border-collapse">
+      <caption class="sr-only">
+        Wyniki wyszukiwania mieszkań
+      </caption>
       <thead>
         <tr>
           <th>Lokal</th>
