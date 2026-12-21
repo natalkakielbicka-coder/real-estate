@@ -1981,10 +1981,16 @@ const getOffersLabel = (count) => {
                 v-else-if="viewMode === 'list'"
                 :apartments="paginatedApartments"
               />
-              <ApartmentTable
+              <div
                 v-else-if="viewMode === 'table'"
-                :apartments="paginatedApartments"
-              />
+                class="min-w-0"
+              >
+                <p class="mb-2 text-xs text-muted md:hidden">
+                  Przewiń tabelę w bok, aby zobaczyć pozostałe kolumny.
+                </p>
+
+                <ApartmentTable :apartments="paginatedApartments" />
+              </div>
               <div v-else-if="viewMode === 'plan'">
                 <div
                   class="mb-4 flex flex-wrap items-center gap-2 bg-panel p-3 shadow-[0_8px_24px_rgba(23,63,53,0.06)]"
