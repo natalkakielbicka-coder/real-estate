@@ -26,3 +26,28 @@ test('exports apartments within the selected price limit', async ({ page }) => {
     expect(price).toBeLessThanOrEqual(650000)
   }
 })
+
+test('exports apartments in descending price order', async ({ page }) => {
+  await page.goto('mieszkania?maxPrice=650000')
+
+  const sort = page.locator('select:has(option[value="price-desc"])')
+  await sort.selectOption('price-desc')
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Pobierz CSV', exact: true }).click()
+  const download = await downloadPromise
+
+  const csv = await readFile(await download.path(), 'utf8')
+  const [header, ...rows] = csv
+    .replace(/^\uFEFF/, '')
+    .trimEnd()
+    .split('\r\n')
+  const priceColumn = header.split(';').indexOf('Cena (zł)')
+
+  expect(priceColumn).toBeGreaterThanOrEqual(0)
+
+  const prices = rows.map((row) => Number(row.split(';')[priceColumn]))
+
+  expect(new Set(prices).size).toBeGreaterThan(1)
+  expect(prices).toEqual([...prices].sort((a, b) => b - a))
+})
