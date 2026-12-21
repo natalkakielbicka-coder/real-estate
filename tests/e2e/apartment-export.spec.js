@@ -51,3 +51,30 @@ test('exports apartments in descending price order', async ({ page }) => {
   expect(new Set(prices).size).toBeGreaterThan(1)
   expect(prices).toEqual([...prices].sort((a, b) => b - a))
 })
+
+test('downloads a CSV from the apartment table on mobile', async ({
+  page,
+  isMobile
+}) => {
+  test.skip(!isMobile, 'Ten scenariusz używa obsługi dotyku')
+
+  await page.goto('mieszkania?maxPrice=650000')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).tap()
+
+  const table = page.getByRole('table', {
+    name: 'Wyniki wyszukiwania mieszkań'
+  })
+  await expect(table).toBeVisible()
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Pobierz CSV', exact: true }).tap()
+  const download = await downloadPromise
+
+  expect(download.suggestedFilename()).toBe('mieszkania.csv')
+  expect(await download.failure()).toBeNull()
+  await expect(table).toBeVisible()
+})
