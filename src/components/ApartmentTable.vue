@@ -172,8 +172,13 @@ tbody tr {
   transition: background-color 0.2s ease;
 }
 
-tbody tr:hover {
+tbody tr:hover,
+tbody tr:focus-within {
   background-color: rgba(23, 63, 53, 0.035);
+}
+
+tbody tr:focus-within > td:first-child {
+  background-color: color-mix(in srgb, var(--color-background) 96%, #173f35);
 }
 
 tbody tr:last-child td {
