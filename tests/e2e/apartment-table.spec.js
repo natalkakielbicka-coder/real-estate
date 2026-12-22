@@ -45,9 +45,8 @@ test('keeps the apartment number visible while scrolling the table on mobile', a
     name: 'Wyniki wyszukiwania mieszkań'
   })
   const apartmentNumberCell = table
-    .locator('tbody tr')
-    .first()
-    .locator('td')
+    .locator('tbody')
+    .getByRole('rowheader')
     .first()
 
   await expect(apartmentNumberCell).toBeVisible()

@@ -35,6 +35,7 @@ defineProps({
       <caption class="sr-only">
         Wyniki wyszukiwania mieszkań
       </caption>
+
       <thead>
         <tr>
           <th scope="col">Lokal</th>
@@ -45,13 +46,13 @@ defineProps({
           <th scope="col">Cena za m²</th>
           <th scope="col">Cena</th>
           <th scope="col">Status</th>
-          <th>
+          <th scope="col">
             <span class="sr-only">Ulubione</span>
           </th>
-          <th>
+          <th scope="col">
             <span class="sr-only">Porównanie</span>
           </th>
-          <th>
+          <th scope="col">
             <span class="sr-only">Szczegóły</span>
           </th>
         </tr>
@@ -62,13 +63,13 @@ defineProps({
           v-for="apartment in apartments"
           :key="apartment.id"
         >
-          <td>
+          <th scope="row">
             <strong class="block font-display text-xl font-normal text-brand">
               {{ apartment.number }}
             </strong>
 
             <small>Budynek {{ apartment.building }}</small>
-          </td>
+          </th>
 
           <td>
             <strong>{{ apartment.investment }}</strong>
@@ -76,11 +77,8 @@ defineProps({
           </td>
 
           <td>{{ apartment.rooms }}</td>
-
           <td>{{ apartment.area }} m²</td>
-
           <td>{{ getFloorLabel(apartment.floor) }}</td>
-
           <td>{{ formatPricePerMeter(apartment.price, apartment.area) }} zł</td>
 
           <td>
@@ -148,7 +146,7 @@ defineProps({
 </template>
 
 <style scoped>
-th {
+thead th {
   padding: 17px 14px;
   color: var(--color-text-muted);
   background-color: var(--color-background);
@@ -160,7 +158,8 @@ th {
   white-space: nowrap;
 }
 
-td {
+td,
+tbody th[scope='row'] {
   padding: 18px 14px;
   color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-border);
@@ -177,34 +176,36 @@ tbody tr:focus-within {
   background-color: rgba(23, 63, 53, 0.035);
 }
 
-tbody tr:focus-within > td:first-child {
+tbody tr:focus-within > th[scope='row'] {
   background-color: color-mix(in srgb, var(--color-background) 96%, #173f35);
 }
 
-tbody tr:last-child td {
+tbody tr:last-child > * {
   border-bottom: 0;
 }
 
-td strong,
-td small {
+tbody strong,
+tbody small {
   display: block;
 }
 
-td small {
+tbody small {
   margin-top: 4px;
   color: var(--color-text-muted);
   font-size: 9px;
 }
 
 thead th:first-child,
-tbody td:first-child {
+tbody th[scope='row'] {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
   box-shadow: inset -1px 0 0 var(--color-border);
 }
 
-tbody td:first-child {
+tbody th[scope='row'] {
   background-color: var(--color-background);
+  font-weight: normal;
+  text-align: start;
 }
 </style>
