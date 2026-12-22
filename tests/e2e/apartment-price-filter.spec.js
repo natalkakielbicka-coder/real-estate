@@ -42,9 +42,13 @@ test('restores apartment results after clearing filters from the empty state', a
     name: 'Pobierz CSV',
     exact: true
   })
+  const exportDescription = page.locator('#apartment-export-scope')
 
   await expect(emptyHeading).toBeVisible()
   await expect(exportButton).toBeDisabled()
+  await expect(exportDescription).toHaveText(
+    'Brak mieszkań do wyeksportowania. Zmień lub wyczyść filtry.'
+  )
 
   await page
     .getByRole('button', { name: 'Wyczyść wszystkie filtry', exact: true })
@@ -53,6 +57,9 @@ test('restores apartment results after clearing filters from the empty state', a
   await expect(page).toHaveURL((url) => !url.searchParams.has('maxPrice'))
   await expect(emptyHeading).toHaveCount(0)
   await expect(exportButton).toBeEnabled()
+  await expect(exportDescription).toHaveText(
+    'CSV obejmuje wszystkie wyniki z bieżących filtrów, także z kolejnych stron.'
+  )
 })
 
 test('keeps apartment filters when switching from grid to table', async ({
