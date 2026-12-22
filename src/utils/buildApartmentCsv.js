@@ -3,6 +3,7 @@ import { formatCsv } from './formatCsv'
 const headers = [
   'Numer mieszkania',
   'Inwestycja',
+  'Budynek',
   'Piętro',
   'Pokoje',
   'Powierzchnia (m²)',
@@ -19,9 +20,10 @@ const statusLabels = {
 
 export const buildApartmentCsv = (apartments) => {
   const rows = apartments.map(
-    ({ number, investment, floor, rooms, area, price, status }) => [
+    ({ number, investment, building, floor, rooms, area, price, status }) => [
       number,
       investment,
+      building,
       floor,
       rooms,
       Number.isFinite(area) ? String(area).replace('.', ',') : '',
