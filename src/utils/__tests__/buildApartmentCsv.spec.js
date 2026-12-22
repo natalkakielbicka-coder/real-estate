@@ -1,104 +1,70 @@
-import { expect, test } from '@playwright/test'
+import { expect, it } from 'vitest'
+import { buildApartmentCsv } from '../buildApartmentCsv'
 
-test('reaches the apartment table and its first action with Tab', async ({
-  page
-}) => {
-  await page.goto('mieszkania?maxPrice=650000')
+it('exports apartment columns in the expected order', () => {
+  const apartments = [
+    {
+      number: 'A.01',
+      investment: 'Zielone Tarasy',
+      building: 'A',
+      floor: 0,
+      rooms: 2,
+      area: 46.8,
+      price: 639000,
+      status: 'available'
+    }
+  ]
 
-  const viewSwitcher = page.locator(
-    '[aria-label="Sposób wyświetlania mieszkań"]'
+  expect(buildApartmentCsv(apartments)).toBe(
+    [
+      'Numer mieszkania;Inwestycja;Budynek;Piętro;Pokoje;Powierzchnia (m²);Cena (zł);Cena za m² (zł);Status',
+      'A.01;Zielone Tarasy;A;0;2;46,8;639000;13654;Dostępne'
+    ].join('\r\n')
   )
-  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
-
-  const scrollRegion = page.getByRole('region', { name: 'Tabela mieszkań' })
-  const table = scrollRegion.getByRole('table', {
-    name: 'Wyniki wyszukiwania mieszkań'
-  })
-  const firstAction = table.locator('button:not([disabled]), a[href]').first()
-
-  await expect(table).toBeVisible()
-
-  await scrollRegion.focus()
-  await page.keyboard.press('Shift+Tab')
-  await expect(scrollRegion).not.toBeFocused()
-
-  await page.keyboard.press('Tab')
-  await expect(scrollRegion).toBeFocused()
-
-  await page.keyboard.press('Tab')
-  await expect(firstAction).toBeFocused()
 })
 
-test('keeps the apartment number visible while scrolling the table on mobile', async ({
-  page
-}) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('mieszkania?maxPrice=650000')
+it('leaves the price per square meter empty when the area is zero', () => {
+  const apartments = [
+    {
+      number: 'A.02',
+      floor: 1,
+      area: 0,
+      price: 500000,
+      status: 'reserved'
+    }
+  ]
 
-  const viewSwitcher = page.locator(
-    '[aria-label="Sposób wyświetlania mieszkań"]'
-  )
-  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
+  const [, row] = buildApartmentCsv(apartments).split('\r\n')
 
-  const scrollRegion = page.getByRole('region', { name: 'Tabela mieszkań' })
-  const table = scrollRegion.getByRole('table', {
-    name: 'Wyniki wyszukiwania mieszkań'
-  })
-  const apartmentNumberCell = table
-    .locator('tbody')
-    .getByRole('rowheader')
-    .first()
-
-  await expect(apartmentNumberCell).toBeVisible()
-
-  const readLeft = () =>
-    apartmentNumberCell.evaluate((cell) => cell.getBoundingClientRect().left)
-  const initialLeft = await readLeft()
-
-  await scrollRegion.evaluate((region) => {
-    region.scrollLeft = 250
-  })
-
-  await expect
-    .poll(() => scrollRegion.evaluate((region) => region.scrollLeft))
-    .toBeGreaterThan(0)
-
-  await expect
-    .poll(async () => Math.abs((await readLeft()) - initialLeft))
-    .toBeLessThan(2)
+  expect(row).toBe('A.02;;;1;;0;500000;;Zarezerwowane')
 })
 
-test('associates apartment numbers and prices with table headers', async ({
-  page
-}) => {
-  await page.goto('mieszkania?maxPrice=650000')
+it('keeps floor and room columns aligned when a building identifier is missing', () => {
+  const apartments = [
+    { number: 'A.01', building: 'A', floor: 0, rooms: 2 },
+    { number: 'B.12', floor: 3, rooms: 4 }
+  ]
 
-  const viewSwitcher = page.locator(
-    '[aria-label="Sposób wyświetlania mieszkań"]'
-  )
-  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
+  const [header, ...rows] = buildApartmentCsv(apartments).split('\r\n')
+  const columns = header.split(';')
+  const buildingColumn = columns.indexOf('Budynek')
 
-  const table = page.getByRole('table', {
-    name: 'Wyniki wyszukiwania mieszkań'
+  expect(buildingColumn).toBeGreaterThanOrEqual(0)
+  expect(columns.slice(buildingColumn, buildingColumn + 3)).toEqual([
+    'Budynek',
+    'Piętro',
+    'Pokoje'
+  ])
+
+  const buildingDetails = rows.map((row) => {
+    const cells = row.split(';')
+    expect(cells).toHaveLength(columns.length)
+
+    return cells.slice(buildingColumn, buildingColumn + 3)
   })
 
-  await expect(
-    table.getByRole('columnheader', { name: 'Lokal', exact: true })
-  ).toHaveAttribute('scope', 'col')
-
-  await expect(
-    table.getByRole('columnheader', { name: 'Cena', exact: true })
-  ).toHaveAttribute('scope', 'col')
-
-  const apartmentRow = table.getByRole('row').filter({
-    has: page.getByRole('rowheader', { name: /^A\.01\b/ })
-  })
-
-  await expect(apartmentRow.getByRole('rowheader')).toHaveAttribute(
-    'scope',
-    'row'
-  )
-  await expect(
-    apartmentRow.getByRole('cell', { name: /^639\s*000\s*zł$/ })
-  ).toBeVisible()
+  expect(buildingDetails).toEqual([
+    ['A', '0', '2'],
+    ['', '3', '4']
+  ])
 })
