@@ -43,8 +43,18 @@ defineProps({
           <th scope="col">Pokoje</th>
           <th scope="col">Metraż</th>
           <th scope="col">Piętro</th>
-          <th scope="col">Cena za m²</th>
-          <th scope="col">Cena</th>
+          <th
+            scope="col"
+            class="apartment-table__price"
+          >
+            Cena za m²
+          </th>
+          <th
+            scope="col"
+            class="apartment-table__price"
+          >
+            Cena
+          </th>
           <th scope="col">Status</th>
           <th scope="col">
             <span class="sr-only">Ulubione</span>
@@ -79,9 +89,11 @@ defineProps({
           <td>{{ apartment.rooms }}</td>
           <td>{{ apartment.area }} m²</td>
           <td>{{ getFloorLabel(apartment.floor) }}</td>
-          <td>{{ formatPricePerMeter(apartment.price, apartment.area) }} zł</td>
+          <td class="apartment-table__price">
+            {{ formatPricePerMeter(apartment.price, apartment.area) }} zł
+          </td>
 
-          <td>
+          <td class="apartment-table__price">
             <strong class="block text-xs text-brand">
               {{ formatPrice(apartment.price) }} zł
             </strong>
@@ -207,5 +219,10 @@ tbody th[scope='row'] {
   background-color: var(--color-background);
   font-weight: normal;
   text-align: start;
+}
+
+.apartment-table__price {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 </style>
