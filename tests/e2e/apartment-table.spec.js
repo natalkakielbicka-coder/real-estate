@@ -67,3 +67,37 @@ test('keeps the apartment number visible while scrolling the table on mobile', a
     .poll(async () => Math.abs((await readLeft()) - initialLeft))
     .toBeLessThan(2)
 })
+
+test('associates apartment numbers and prices with table headers', async ({
+  page
+}) => {
+  await page.goto('mieszkania?maxPrice=650000')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
+
+  const table = page.getByRole('table', {
+    name: 'Wyniki wyszukiwania mieszkań'
+  })
+
+  await expect(
+    table.getByRole('columnheader', { name: 'Lokal', exact: true })
+  ).toHaveAttribute('scope', 'col')
+
+  await expect(
+    table.getByRole('columnheader', { name: 'Cena', exact: true })
+  ).toHaveAttribute('scope', 'col')
+
+  const apartmentNumber = page.getByRole('rowheader', { name: /^A\.01\b/ })
+  const apartmentRow = table.getByRole('row').filter({ has: apartmentNumber })
+
+  await expect(apartmentRow.getByRole('rowheader')).toHaveAttribute(
+    'scope',
+    'row'
+  )
+  await expect(
+    apartmentRow.getByRole('cell', { name: /^639\s*000\s*zł$/ })
+  ).toBeVisible()
+})
