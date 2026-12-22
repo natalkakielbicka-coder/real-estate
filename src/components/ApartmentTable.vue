@@ -37,14 +37,14 @@ defineProps({
       </caption>
       <thead>
         <tr>
-          <th>Lokal</th>
-          <th>Inwestycja</th>
-          <th>Pokoje</th>
-          <th>Metraż</th>
-          <th>Piętro</th>
-          <th>Cena za m²</th>
-          <th>Cena</th>
-          <th>Status</th>
+          <th scope="col">Lokal</th>
+          <th scope="col">Inwestycja</th>
+          <th scope="col">Pokoje</th>
+          <th scope="col">Metraż</th>
+          <th scope="col">Piętro</th>
+          <th scope="col">Cena za m²</th>
+          <th scope="col">Cena</th>
+          <th scope="col">Status</th>
           <th>
             <span class="sr-only">Ulubione</span>
           </th>
