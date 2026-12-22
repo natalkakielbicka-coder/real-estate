@@ -101,3 +101,39 @@ test('associates apartment numbers and prices with table headers', async ({
     apartmentRow.getByRole('cell', { name: /^639\s*000\s*zł$/ })
   ).toBeVisible()
 })
+
+test('switches to the apartment table with Enter and keeps the filters', async ({
+  page
+}) => {
+  await page.goto('mieszkania?status=available&maxPrice=650000')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  const gridButton = viewSwitcher.getByRole('button', {
+    name: 'Grid',
+    exact: true
+  })
+  const tableButton = viewSwitcher.getByRole('button', {
+    name: /^(Table|Tabela)$/i
+  })
+  const table = page.getByRole('table', {
+    name: 'Wyniki wyszukiwania mieszkań'
+  })
+
+  await gridButton.click()
+  await expect(tableButton).toHaveAttribute('aria-pressed', 'false')
+  await expect(table).toHaveCount(0)
+
+  await tableButton.focus()
+  await page.keyboard.press('Enter')
+
+  await expect(tableButton).toHaveAttribute('aria-pressed', 'true')
+  await expect(tableButton).toBeFocused()
+  await expect(table).toBeVisible()
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get('status') === 'available' &&
+      url.searchParams.get('maxPrice') === '650000'
+  )
+})
