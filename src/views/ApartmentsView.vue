@@ -1882,7 +1882,7 @@ const getOffersLabel = (count) => {
               aria-label="Sposób wyświetlania mieszkań"
             >
               <button
-                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase"
+                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 :class="
                   viewMode === 'grid'
                     ? 'bg-brand text-white'
@@ -1896,7 +1896,7 @@ const getOffersLabel = (count) => {
               </button>
 
               <button
-                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase"
+                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 :class="
                   viewMode === 'list'
                     ? 'bg-brand text-white'
@@ -1910,7 +1910,7 @@ const getOffersLabel = (count) => {
               </button>
 
               <button
-                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase"
+                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 :class="
                   viewMode === 'table'
                     ? 'bg-brand text-white'
@@ -1924,7 +1924,7 @@ const getOffersLabel = (count) => {
               </button>
 
               <button
-                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase"
+                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 :class="
                   viewMode === 'plan'
                     ? 'bg-brand text-white'
@@ -1938,7 +1938,7 @@ const getOffersLabel = (count) => {
               </button>
 
               <button
-                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase"
+                class="min-h-[34px] rounded-[1px] border-0 px-[13px] text-[10px] font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 :class="
                   viewMode === 'map'
                     ? 'bg-brand text-white'
