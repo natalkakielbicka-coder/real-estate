@@ -1867,8 +1867,13 @@ const getOffersLabel = (count) => {
                 id="apartment-export-scope"
                 class="m-0 basis-full text-xs text-muted"
               >
-                CSV obejmuje wszystkie wyniki z bieżących filtrów, także z
-                kolejnych stron.
+                <template v-if="sortedApartments.length === 0">
+                  Brak mieszkań do wyeksportowania. Zmień lub wyczyść filtry.
+                </template>
+                <template v-else>
+                  CSV obejmuje wszystkie wyniki z bieżących filtrów, także z
+                  kolejnych stron.
+                </template>
               </p>
             </div>
 
