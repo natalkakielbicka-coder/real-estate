@@ -118,7 +118,7 @@ defineProps({
 
           <td class="px-3 py-4 text-center">
             <button
-              class="text-lg leading-none transition-colors duration-200"
+              class="rounded-[2px] text-lg leading-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               :class="
                 isInComparison(apartment.id)
                   ? 'text-gold'
@@ -144,7 +144,7 @@ defineProps({
 
           <td>
             <RouterLink
-              class="grid size-9 place-items-center text-brand transition-colors bg-brand text-white hover:text-gold"
+              class="grid size-9 place-items-center bg-brand text-white transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               :to="`/mieszkania/${apartment.slug}`"
               :aria-label="`Zobacz mieszkanie ${apartment.number}`"
             >
