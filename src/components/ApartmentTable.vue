@@ -90,12 +90,12 @@ defineProps({
           <td>{{ apartment.area }} m²</td>
           <td>{{ getFloorLabel(apartment.floor) }}</td>
           <td class="apartment-table__price">
-            {{ formatPricePerMeter(apartment.price, apartment.area) }} zł
+            {{ formatPricePerMeter(apartment.price, apartment.area) }}&nbsp;zł
           </td>
 
           <td class="apartment-table__price">
             <strong class="block text-xs text-brand">
-              {{ formatPrice(apartment.price) }} zł
+              {{ formatPrice(apartment.price) }}&nbsp;zł
             </strong>
           </td>
 
