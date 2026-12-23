@@ -78,3 +78,44 @@ test('downloads a CSV from the apartment table on mobile', async ({
   expect(await download.failure()).toBeNull()
   await expect(table).toBeVisible()
 })
+
+test('exports the same apartments from the first and second result pages', async ({
+  page
+}) => {
+  await page.goto('mieszkania')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  await viewSwitcher.getByRole('button', { name: 'Grid', exact: true }).click()
+
+  const pagination = page.getByRole('navigation', {
+    name: 'Paginacja mieszkań'
+  })
+  const exportButton = page.getByRole('button', {
+    name: 'Pobierz CSV',
+    exact: true
+  })
+
+  const readExport = async () => {
+    const downloadPromise = page.waitForEvent('download')
+    await exportButton.click()
+    const download = await downloadPromise
+
+    return readFile(await download.path(), 'utf8')
+  }
+
+  await expect(
+    pagination.getByRole('button', { name: 'Strona 1', exact: true })
+  ).toHaveAttribute('aria-current', 'page')
+  const firstPageCsv = await readExport()
+
+  await pagination
+    .getByRole('button', { name: 'Następna strona', exact: true })
+    .click()
+  await expect(
+    pagination.getByRole('button', { name: 'Strona 2', exact: true })
+  ).toHaveAttribute('aria-current', 'page')
+
+  expect(await readExport()).toBe(firstPageCsv)
+})
