@@ -1796,7 +1796,7 @@ const getOffersLabel = (count) => {
             <button
               v-for="filter in activeFilters"
               :key="filter.id"
-              class="group inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-panel px-3.5 text-[11px] font-semibold text-brand transition-colors hover:border-brand"
+              class="group inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-panel px-3.5 text-[11px] font-semibold text-brand transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               type="button"
               :aria-label="`Usuń filtr: ${filter.label}`"
               @click="filter.remove"
