@@ -3,23 +3,27 @@ import { expect, test } from '@playwright/test'
 test('clears the price limit while keeping the availability filter', async ({
   page
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('mieszkania?status=available&maxPrice=650000')
 
   const clearPrice = page.getByRole('button', {
     name: 'Usuń filtr ceny',
     exact: true
   })
+  const priceFrom = page.getByRole('spinbutton', { name: /^Cena od\b/ })
   const exportCount = page
     .getByRole('button', { name: 'Pobierz CSV', exact: true })
     .locator('span[aria-hidden="true"]')
 
   await expect(exportCount).toHaveText(/^\s*\(\d+\)\s*$/)
+
   const readResultCount = async () =>
     Number((await exportCount.innerText()).replace(/\D/g, ''))
   const countWithPriceLimit = await readResultCount()
 
-  await clearPrice.click()
+  await clearPrice.press('Enter')
 
+  await expect(priceFrom).toBeFocused()
   await expect(clearPrice).toHaveCount(0)
   await expect(page).toHaveURL(
     (url) =>
