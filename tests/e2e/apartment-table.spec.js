@@ -161,4 +161,20 @@ test('opens apartment details from the table with Enter', async ({ page }) => {
   await expect(page).toHaveURL((url) =>
     url.pathname.endsWith('/mieszkania/zielone-tarasy-a-01')
   )
+
+  await page.goBack()
+
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname.endsWith('/mieszkania') &&
+      url.searchParams.get('maxPrice') === '650000'
+  )
+
+  await expect(
+    page.getByRole('spinbutton', { name: /^Cena do\b/ })
+  ).toHaveValue('650000')
+
+  await expect(
+    page.getByRole('button', { name: 'Pobierz CSV', exact: true })
+  ).toBeEnabled()
 })
