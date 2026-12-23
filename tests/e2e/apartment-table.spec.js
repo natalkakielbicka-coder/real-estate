@@ -137,3 +137,28 @@ test('switches to the apartment table with Enter and keeps the filters', async (
       url.searchParams.get('maxPrice') === '650000'
   )
 })
+
+test('opens apartment details from the table with Enter', async ({ page }) => {
+  await page.goto('mieszkania?maxPrice=650000')
+
+  const viewSwitcher = page.locator(
+    '[aria-label="Sposób wyświetlania mieszkań"]'
+  )
+  await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
+
+  const table = page.getByRole('table', {
+    name: 'Wyniki wyszukiwania mieszkań'
+  })
+  const detailsLink = table.getByRole('link', {
+    name: 'Zobacz mieszkanie A.01 (budynek A)',
+    exact: true
+  })
+
+  await detailsLink.focus()
+  await expect(detailsLink).toBeFocused()
+  await page.keyboard.press('Enter')
+
+  await expect(page).toHaveURL((url) =>
+    url.pathname.endsWith('/mieszkania/zielone-tarasy-a-01')
+  )
+})
