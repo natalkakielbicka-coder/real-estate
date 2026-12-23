@@ -7,6 +7,7 @@ it('exports apartment columns in the expected order', () => {
       number: 'A.01',
       investment: 'Zielone Tarasy',
       building: 'A',
+      city: 'Kraków',
       floor: 0,
       rooms: 2,
       area: 46.8,
@@ -17,8 +18,8 @@ it('exports apartment columns in the expected order', () => {
 
   expect(buildApartmentCsv(apartments)).toBe(
     [
-      'Numer mieszkania;Inwestycja;Budynek;Piętro;Pokoje;Powierzchnia (m²);Cena (zł);Cena za m² (zł);Status',
-      'A.01;Zielone Tarasy;A;0;2;46,8;639000;13654;Dostępne'
+      'Numer mieszkania;Inwestycja;Miasto;Budynek;Piętro;Pokoje;Powierzchnia (m²);Cena (zł);Cena za m² (zł);Status',
+      'A.01;Zielone Tarasy;Kraków;A;0;2;46,8;639000;13654;Dostępne'
     ].join('\r\n')
   )
 })
@@ -36,7 +37,7 @@ it('leaves the price per square meter empty when the area is zero', () => {
 
   const [, row] = buildApartmentCsv(apartments).split('\r\n')
 
-  expect(row).toBe('A.02;;;1;;0;500000;;Zarezerwowane')
+  expect(row).toBe('A.02;;;;1;;0;500000;;Zarezerwowane')
 })
 
 it('keeps floor and room columns aligned when a building identifier is missing', () => {
