@@ -16,6 +16,9 @@ import { useComparisonStore } from '../stores/comparison'
 const { isFavorite, toggleFavorite } = useFavoritesStore()
 const { isInComparison, toggleComparison } = useComparisonStore()
 
+const getApartmentActionName = ({ number, building }) =>
+  building ? `${number} (budynek ${building})` : number
+
 defineProps({
   apartments: {
     type: Array,
@@ -111,7 +114,7 @@ defineProps({
           <td>
             <FavoriteButton
               :is-favorite="isFavorite(apartment.id)"
-              :apartment-number="apartment.number"
+              :apartment-number="getApartmentActionName(apartment)"
               @toggle="toggleFavorite(apartment.id)"
             />
           </td>
@@ -128,8 +131,8 @@ defineProps({
               :aria-pressed="isInComparison(apartment.id)"
               :aria-label="
                 isInComparison(apartment.id)
-                  ? `Usuń mieszkanie ${apartment.number} z porównania`
-                  : `Dodaj mieszkanie ${apartment.number} do porównania`
+                  ? `Usuń mieszkanie ${getApartmentActionName(apartment)} z porównania`
+                  : `Dodaj mieszkanie ${getApartmentActionName(apartment)} do porównania`
               "
               :title="
                 isInComparison(apartment.id)
@@ -146,7 +149,7 @@ defineProps({
             <RouterLink
               class="grid size-9 place-items-center bg-brand text-white transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               :to="`/mieszkania/${apartment.slug}`"
-              :aria-label="`Zobacz mieszkanie ${apartment.number}`"
+              :aria-label="`Zobacz mieszkanie ${getApartmentActionName(apartment)}`"
             >
               →
             </RouterLink>
