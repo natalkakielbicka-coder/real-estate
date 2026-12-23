@@ -408,14 +408,28 @@ const maxPriceFromQuery = getQueryNumber(route.query.maxPrice)
 const priceFromInput = ref(minPriceFromQuery ?? '')
 const priceToInput = ref(maxPriceFromQuery ?? '')
 
+const priceFromField = ref(null)
+const viewSwitcher = ref(null)
+
 const minPrice = ref(minPriceFromQuery)
 const maxPrice = ref(maxPriceFromQuery)
 
-const clearPriceRange = () => {
+const clearPriceRange = async () => {
   minPrice.value = null
   maxPrice.value = null
   priceFromInput.value = ''
   priceToInput.value = ''
+
+  await nextTick()
+
+  const priceField = priceFromField.value
+
+  if (priceField?.getClientRects().length) {
+    priceField.focus()
+    return
+  }
+
+  viewSwitcher.value?.querySelector('button[aria-pressed="true"]')?.focus()
 }
 
 const formatPrice = (price) => {
@@ -1604,6 +1618,7 @@ const getOffersLabel = (count) => {
                   class="flex h-[42px] items-center rounded-[3px] border border-transparent bg-page px-2.5 focus-within:border-gold"
                 >
                   <input
+                    ref="priceFromField"
                     v-model="priceFromInput"
                     class="w-full min-w-0 border-0 bg-transparent p-0 text-[11px] font-semibold text-brand outline-0"
                     :class="priceRangeError ? 'border-red-600' : 'border-line'"
@@ -1900,6 +1915,7 @@ const getOffersLabel = (count) => {
             </div>
 
             <div
+              ref="viewSwitcher"
               class="flex max-w-full flex-wrap gap-1 self-start rounded-[3px] bg-page p-1"
               aria-label="Sposób wyświetlania mieszkań"
             >
