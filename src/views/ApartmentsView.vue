@@ -1851,7 +1851,11 @@ const getOffersLabel = (count) => {
                 type="button"
                 class="min-h-11 self-start rounded-[3px] border border-brand px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-brand xl:self-center"
                 :disabled="sortedApartments.length === 0"
-                aria-describedby="apartment-export-scope"
+                :aria-describedby="
+                  sortedApartments.length
+                    ? 'apartment-export-count apartment-export-scope'
+                    : 'apartment-export-scope'
+                "
                 @click="downloadApartmentCsv(sortedApartments)"
               >
                 Pobierz CSV
@@ -1862,6 +1866,15 @@ const getOffersLabel = (count) => {
                   ({{ sortedApartments.length }})
                 </span>
               </button>
+
+              <span
+                v-if="sortedApartments.length"
+                id="apartment-export-count"
+                class="sr-only"
+              >
+                Plik zawiera {{ sortedApartments.length }}
+                {{ getApartmentsLabel(sortedApartments.length) }}.
+              </span>
 
               <p
                 id="apartment-export-scope"
