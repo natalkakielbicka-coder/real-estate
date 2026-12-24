@@ -1,8 +1,11 @@
-<script setup>
+<script setup lang="ts">
+import type { Apartment } from '../types/apartment'
+
 import {
   apartmentStatusClasses,
   apartmentStatusLabels
 } from '../constants/apartmentStatuses'
+
 import {
   getFloorLabel,
   formatPrice,
@@ -16,15 +19,15 @@ import { useComparisonStore } from '../stores/comparison'
 const { isFavorite, toggleFavorite } = useFavoritesStore()
 const { isInComparison, toggleComparison } = useComparisonStore()
 
-const getApartmentActionName = ({ number, building }) =>
+const getApartmentActionName = ({
+  number,
+  building
+}: Pick<Apartment, 'number' | 'building'>): string =>
   building ? `${number} (budynek ${building})` : number
 
-defineProps({
-  apartments: {
-    type: Array,
-    required: true
-  }
-})
+defineProps<{
+  apartments: readonly Apartment[]
+}>()
 </script>
 
 <template>

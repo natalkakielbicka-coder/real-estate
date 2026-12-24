@@ -8,12 +8,17 @@ test('reaches the apartment table and its first action with Tab', async ({
   const viewSwitcher = page.locator(
     '[aria-label="Sposób wyświetlania mieszkań"]'
   )
+
   await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
 
-  const scrollRegion = page.getByRole('region', { name: 'Tabela mieszkań' })
+  const scrollRegion = page.getByRole('region', {
+    name: 'Tabela mieszkań'
+  })
+
   const table = scrollRegion.getByRole('table', {
     name: 'Wyniki wyszukiwania mieszkań'
   })
+
   const firstAction = table.locator('button:not([disabled]), a[href]').first()
 
   await expect(table).toBeVisible()
@@ -38,12 +43,17 @@ test('keeps the apartment number visible while scrolling the table on mobile', a
   const viewSwitcher = page.locator(
     '[aria-label="Sposób wyświetlania mieszkań"]'
   )
+
   await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
 
-  const scrollRegion = page.getByRole('region', { name: 'Tabela mieszkań' })
+  const scrollRegion = page.getByRole('region', {
+    name: 'Tabela mieszkań'
+  })
+
   const table = scrollRegion.getByRole('table', {
     name: 'Wyniki wyszukiwania mieszkań'
   })
+
   const apartmentNumberCell = table
     .locator('tbody')
     .getByRole('rowheader')
@@ -53,6 +63,7 @@ test('keeps the apartment number visible while scrolling the table on mobile', a
 
   const readLeft = () =>
     apartmentNumberCell.evaluate((cell) => cell.getBoundingClientRect().left)
+
   const initialLeft = await readLeft()
 
   await scrollRegion.evaluate((region) => {
@@ -76,6 +87,7 @@ test('associates apartment numbers and prices with table headers', async ({
   const viewSwitcher = page.locator(
     '[aria-label="Sposób wyświetlania mieszkań"]'
   )
+
   await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
 
   const table = page.getByRole('table', {
@@ -83,22 +95,36 @@ test('associates apartment numbers and prices with table headers', async ({
   })
 
   await expect(
-    table.getByRole('columnheader', { name: 'Lokal', exact: true })
+    table.getByRole('columnheader', {
+      name: 'Lokal',
+      exact: true
+    })
   ).toHaveAttribute('scope', 'col')
 
   await expect(
-    table.getByRole('columnheader', { name: 'Cena', exact: true })
+    table.getByRole('columnheader', {
+      name: 'Cena',
+      exact: true
+    })
   ).toHaveAttribute('scope', 'col')
 
-  const apartmentNumber = page.getByRole('rowheader', { name: /^A\.01\b/ })
-  const apartmentRow = table.getByRole('row').filter({ has: apartmentNumber })
+  const apartmentNumber = page.getByRole('rowheader', {
+    name: /^A\.01\b/
+  })
+
+  const apartmentRow = table.getByRole('row').filter({
+    has: apartmentNumber
+  })
 
   await expect(apartmentRow.getByRole('rowheader')).toHaveAttribute(
     'scope',
     'row'
   )
+
   await expect(
-    apartmentRow.getByRole('cell', { name: /^639\s*000\s*zł$/ })
+    apartmentRow.getByRole('cell', {
+      name: /^639\s*000\s*zł$/
+    })
   ).toBeVisible()
 })
 
@@ -110,27 +136,34 @@ test('switches to the apartment table with Enter and keeps the filters', async (
   const viewSwitcher = page.locator(
     '[aria-label="Sposób wyświetlania mieszkań"]'
   )
+
   const gridButton = viewSwitcher.getByRole('button', {
     name: 'Grid',
     exact: true
   })
+
   const tableButton = viewSwitcher.getByRole('button', {
     name: /^(Table|Tabela)$/i
   })
+
   const table = page.getByRole('table', {
     name: 'Wyniki wyszukiwania mieszkań'
   })
 
   await gridButton.click()
+
   await expect(tableButton).toHaveAttribute('aria-pressed', 'false')
+
   await expect(table).toHaveCount(0)
 
   await tableButton.focus()
   await page.keyboard.press('Enter')
 
   await expect(tableButton).toHaveAttribute('aria-pressed', 'true')
+
   await expect(tableButton).toBeFocused()
   await expect(table).toBeVisible()
+
   await expect(page).toHaveURL(
     (url) =>
       url.searchParams.get('status') === 'available' &&
@@ -144,11 +177,13 @@ test('opens apartment details from the table with Enter', async ({ page }) => {
   const viewSwitcher = page.locator(
     '[aria-label="Sposób wyświetlania mieszkań"]'
   )
+
   await viewSwitcher.getByRole('button', { name: /^(Table|Tabela)$/i }).click()
 
   const table = page.getByRole('table', {
     name: 'Wyniki wyszukiwania mieszkań'
   })
+
   const detailsLink = table.getByRole('link', {
     name: 'Zobacz mieszkanie A.01 (budynek A)',
     exact: true
@@ -170,11 +205,33 @@ test('opens apartment details from the table with Enter', async ({ page }) => {
       url.searchParams.get('maxPrice') === '650000'
   )
 
-  await expect(
-    page.getByRole('spinbutton', { name: /^Cena do\b/ })
-  ).toHaveValue('650000')
+  const exportButton = page.getByRole('button', {
+    name: 'Pobierz CSV',
+    exact: true
+  })
 
-  await expect(
-    page.getByRole('button', { name: 'Pobierz CSV', exact: true })
-  ).toBeEnabled()
+  await expect(exportButton).toBeEnabled()
+
+  const filtersToggle = page.locator(
+    'button[aria-controls="apartments-filters"]'
+  )
+
+  if (await filtersToggle.isVisible()) {
+    const isExpanded = await filtersToggle.getAttribute('aria-expanded')
+
+    if (isExpanded === 'false') {
+      await filtersToggle.click()
+    }
+
+    await expect(filtersToggle).toHaveAttribute('aria-expanded', 'true')
+  }
+
+  const maxPriceInput = page.getByRole('spinbutton', {
+    name: /^Cena do\b/
+  })
+
+  await expect(maxPriceInput).toBeVisible()
+  await expect(maxPriceInput).toHaveValue('650000')
+
+  await expect(exportButton).toBeEnabled()
 })
