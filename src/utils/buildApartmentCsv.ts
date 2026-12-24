@@ -20,7 +20,7 @@ const statusLabels = {
   sold: 'Sprzedane'
 }
 
-export function buildApartmentCsv(apartments: Apartment[]): string {
+export function buildApartmentCsv(apartments: readonly Apartment[]): string {
   const rows = apartments.map(
     ({
       number,
