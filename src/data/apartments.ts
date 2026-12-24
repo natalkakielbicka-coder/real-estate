@@ -1,7 +1,14 @@
 import { getPublicAssetPath } from '../utils/assetPaths'
-import type { Apartment } from '../types/apartment'
 
-const apartmentsData = [
+import type {
+  Apartment,
+  ApartmentSeed,
+  InvestmentId,
+  PriceHistoryEntry,
+  ZieloneTarasyApartmentInput
+} from '../types/apartment'
+
+const apartmentsData: ApartmentSeed[] = [
   {
     id: 1,
     slug: 'zielone-tarasy-a-01',
@@ -558,7 +565,7 @@ const createZieloneTarasyApartment = ({
   parkingSpace,
   storageRoom,
   features
-}) => ({
+}: ZieloneTarasyApartmentInput): ApartmentSeed => ({
   id,
   slug: `zielone-tarasy-${number.toLowerCase().replace('.', '-')}`,
   number,
@@ -583,7 +590,7 @@ const createZieloneTarasyApartment = ({
   floorPlan: apartmentPlanByRooms[rooms]
 })
 
-const additionalZieloneTarasyApartments = [
+const additionalZieloneTarasyApartments: ApartmentSeed[] = [
   createZieloneTarasyApartment({
     id: 21,
     number: 'A.03',
@@ -796,7 +803,7 @@ const additionalZieloneTarasyApartments = [
   })
 ]
 
-const investmentGalleries = {
+const investmentGalleries: Record<InvestmentId, string[]> = {
   'zielone-tarasy': [
     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85',
     'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85',
@@ -822,7 +829,10 @@ const PRICE_HISTORY_PATTERNS = [
   [0.98, 0.95, 1]
 ]
 
-const createPriceHistory = (currentPrice, apartmentId) => {
+const createPriceHistory = (
+  currentPrice: number,
+  apartmentId: number
+): PriceHistoryEntry[] => {
   const pattern =
     PRICE_HISTORY_PATTERNS[apartmentId % PRICE_HISTORY_PATTERNS.length]
 

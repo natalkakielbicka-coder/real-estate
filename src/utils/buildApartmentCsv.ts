@@ -1,4 +1,5 @@
 import { formatCsv } from './formatCsv'
+import type { Apartment } from '../types/apartment'
 
 const headers = [
   'Numer mieszkania',
@@ -19,7 +20,7 @@ const statusLabels = {
   sold: 'Sprzedane'
 }
 
-export const buildApartmentCsv = (apartments) => {
+export function buildApartmentCsv(apartments: Apartment[]): string {
   const rows = apartments.map(
     ({
       number,
