@@ -1,4 +1,5 @@
 import { getPublicAssetPath } from '../utils/assetPaths'
+import type { Apartment } from '../types/apartment'
 
 const apartmentsData = [
   {
@@ -831,7 +832,7 @@ const createPriceHistory = (currentPrice, apartmentId) => {
   }))
 }
 
-export const apartments = [
+export const apartments: Apartment[] = [
   ...apartmentsData,
   ...additionalZieloneTarasyApartments
 ].map((apartment) => ({
