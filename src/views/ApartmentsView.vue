@@ -24,6 +24,7 @@ import {
   getQueryValues
 } from '../utils/queryHelpers'
 import { sortApartments } from '../utils/sortApartments'
+import { matchesApartmentFilters } from '../utils/filterApartments'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -775,70 +776,35 @@ const statuses = [
   }
 ]
 
+const apartmentFilters = computed(() => {
+  const floorPlan = selectedFloorPlan.value
+
+  return {
+    cities: selectedCities.value,
+    rooms: selectedRooms.value,
+    floors: selectedFloors.value,
+    statuses: selectedStatuses.value,
+    outdoorSpaces: selectedOutdoorSpaces.value,
+    onlyWithParking: onlyWithParking.value,
+    onlyWithStorage: onlyWithStorage.value,
+    minPrice: minPrice.value,
+    maxPrice: maxPrice.value,
+    planFloor:
+      viewMode.value === 'plan' && floorPlan
+        ? {
+            investmentId: floorPlan.investmentId,
+            building: floorPlan.building,
+            floor: Number(selectedFloorNumber.value)
+          }
+        : null
+  }
+})
+
 const apartmentMatchesFilters = (apartment, ignoredFilter = null) => {
-  const matchesCity =
-    ignoredFilter === 'city' ||
-    selectedCities.value.length === 0 ||
-    selectedCities.value.includes(apartment.city)
-
-  const matchesRooms =
-    ignoredFilter === 'rooms' ||
-    selectedRooms.value.length === 0 ||
-    selectedRooms.value.includes(apartment.rooms)
-
-  const matchesStatus =
-    ignoredFilter === 'status' ||
-    selectedStatuses.value.length === 0 ||
-    selectedStatuses.value.includes(apartment.status)
-
-  const matchesMinPrice =
-    ignoredFilter === 'price' ||
-    minPrice.value === null ||
-    apartment.price >= minPrice.value
-
-  const matchesMaxPrice =
-    ignoredFilter === 'price' ||
-    maxPrice.value === null ||
-    apartment.price <= maxPrice.value
-
-  const matchesOutdoorSpace =
-    ignoredFilter === 'outdoorSpace' ||
-    selectedOutdoorSpaces.value.length === 0 ||
-    selectedOutdoorSpaces.value.includes(apartment.outdoorSpace.type)
-
-  const matchesParking =
-    ignoredFilter === 'parking' ||
-    !onlyWithParking.value ||
-    apartment.parkingSpace
-
-  const matchesStorage =
-    ignoredFilter === 'storage' ||
-    !onlyWithStorage.value ||
-    apartment.storageRoom
-
-  const matchesPlanFloor =
-    ignoredFilter === 'floor' ||
-    viewMode.value !== 'plan' ||
-    (apartment.investmentId === selectedFloorPlan.value.investmentId &&
-      apartment.building === selectedFloorPlan.value.building &&
-      Number(apartment.floor) === Number(selectedFloorNumber.value))
-
-  const matchesSelectedFloors =
-    ignoredFilter === 'floors' ||
-    selectedFloors.value.length === 0 ||
-    selectedFloors.value.includes(apartment.floor)
-
-  return (
-    matchesCity &&
-    matchesRooms &&
-    matchesStatus &&
-    matchesMinPrice &&
-    matchesMaxPrice &&
-    matchesOutdoorSpace &&
-    matchesParking &&
-    matchesStorage &&
-    matchesPlanFloor &&
-    matchesSelectedFloors
+  return matchesApartmentFilters(
+    apartment,
+    apartmentFilters.value,
+    ignoredFilter
   )
 }
 
