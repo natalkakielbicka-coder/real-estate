@@ -11,7 +11,13 @@ import InvestmentsMap from '../components/InvestmentsMap.vue'
 import { floorPlans } from '../data/floorPlans'
 import { apartments } from '../data/apartments'
 import { apartmentStatusClasses } from '../constants/apartmentStatuses'
-import { getApartmentsLabel, getFloorLabel } from '../utils/apartmentFormatters'
+import {
+  getApartmentsLabel,
+  getFloorLabel,
+  getOffersLabel,
+  getRoomsLabel,
+  formatPrice
+} from '../utils/apartmentFormatters'
 gsap.registerPlugin(Flip)
 import { useSavedSearches } from '../composables/useSavedSearches'
 import { downloadApartmentCsv } from '../utils/downloadApartmentCsv'
@@ -24,7 +30,6 @@ import {
   getQueryValues
 } from '../utils/queryHelpers'
 import { sortApartments } from '../utils/sortApartments'
-import { matchesApartmentFilters } from '../utils/filterApartments'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -407,10 +412,6 @@ const clearPriceRange = async () => {
   viewSwitcher.value?.querySelector('button[aria-pressed="true"]')?.focus()
 }
 
-const formatPrice = (price) => {
-  return new Intl.NumberFormat('pl-PL').format(price)
-}
-
 const removeArrayFilter = (selectedFilters, valueToRemove) => {
   selectedFilters.value = selectedFilters.value.filter(
     (value) => value !== valueToRemove
@@ -431,7 +432,7 @@ const activeFilters = computed(() => {
   selectedRooms.value.forEach((room) => {
     filters.push({
       id: `rooms-${room}`,
-      label: room === 1 ? '1 pokój' : `${room} pokoje`,
+      label: `${room} ${getRoomsLabel(room)}`,
       remove: () => removeArrayFilter(selectedRooms, room)
     })
   })
@@ -1199,25 +1200,6 @@ const getAvailableLabel = (count) => {
 
   return 'dostępnych'
 }
-
-const getOffersLabel = (count) => {
-  if (count === 1) {
-    return 'oferta'
-  }
-
-  const lastDigit = count % 10
-  const lastTwoDigits = count % 100
-
-  if (
-    lastDigit >= 2 &&
-    lastDigit <= 4 &&
-    (lastTwoDigits < 12 || lastTwoDigits > 14)
-  ) {
-    return 'oferty'
-  }
-
-  return 'ofert'
-}
 </script>
 
 <template>
@@ -1357,7 +1339,7 @@ const getOffersLabel = (count) => {
                 "
               />
               <span class="filter-checkbox__mark"></span>
-              <span>{{ room }} {{ room === 1 ? 'pokój' : 'pokoje' }}</span>
+              <span>{{ room }} {{ getRoomsLabel(room) }}</span>
 
               <small class="ml-auto min-w-5 text-right text-[9px] text-muted">
                 {{ roomCounts[room] }}
