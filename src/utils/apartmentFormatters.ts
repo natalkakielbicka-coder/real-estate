@@ -1,12 +1,12 @@
-export const getFloorLabel = (floor) => {
+export const getFloorLabel = (floor: number): string => {
   return floor === 0 ? 'Parter' : `${floor}. piętro`
 }
 
-export const formatPrice = (price) => {
+export const formatPrice = (price: number): string => {
   return new Intl.NumberFormat('pl-PL').format(price)
 }
 
-export const formatPricePerMeter = (price, area) => {
+export const formatPricePerMeter = (price: number, area: number): string => {
   const pricePerMeter = price / area
 
   return new Intl.NumberFormat('pl-PL', {
@@ -14,7 +14,7 @@ export const formatPricePerMeter = (price, area) => {
   }).format(pricePerMeter)
 }
 
-export const getApartmentsLabel = (count) => {
+export const getApartmentsLabel = (count: number): string => {
   if (count === 1) {
     return 'mieszkanie'
   }
@@ -30,7 +30,7 @@ export const getApartmentsLabel = (count) => {
   return usesMieszkania ? 'mieszkania' : 'mieszkań'
 }
 
-export const getOffersLabel = (count) => {
+export const getOffersLabel = (count: number): string => {
   if (count === 1) {
     return 'oferta'
   }
@@ -46,6 +46,6 @@ export const getOffersLabel = (count) => {
   return usesOferty ? 'oferty' : 'ofert'
 }
 
-export const getRoomsLabel = (rooms) => {
+export const getRoomsLabel = (rooms: number): string => {
   return rooms === 1 ? 'pokój' : 'pokoje'
 }
