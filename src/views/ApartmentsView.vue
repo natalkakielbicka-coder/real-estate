@@ -23,6 +23,7 @@ import {
   getQueryNumber,
   getQueryValues
 } from '../utils/queryHelpers'
+import { sortApartments } from '../utils/sortApartments'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -981,51 +982,7 @@ const amenityCounts = computed(() => {
 })
 
 const sortedApartments = computed(() => {
-  const apartmentsToSort = [...filteredApartments.value]
-
-  if (selectedSort.value === 'price-asc') {
-    return apartmentsToSort.sort((a, b) => a.price - b.price)
-  }
-
-  if (selectedSort.value === 'price-desc') {
-    return apartmentsToSort.sort((a, b) => b.price - a.price)
-  }
-
-  if (selectedSort.value === 'area-asc') {
-    return apartmentsToSort.sort((a, b) => a.area - b.area)
-  }
-
-  if (selectedSort.value === 'area-desc') {
-    return apartmentsToSort.sort((a, b) => b.area - a.area)
-  }
-
-  if (selectedSort.value === 'price-per-meter-asc') {
-    return apartmentsToSort.sort((a, b) => {
-      const firstPricePerMeter = a.price / a.area
-      const secondPricePerMeter = b.price / b.area
-
-      return firstPricePerMeter - secondPricePerMeter
-    })
-  }
-
-  return apartmentsToSort.sort((a, b) => {
-    const investmentComparison = a.investment.localeCompare(
-      b.investment,
-      'pl',
-      {
-        sensitivity: 'base'
-      }
-    )
-
-    if (investmentComparison !== 0) {
-      return investmentComparison
-    }
-
-    return a.number.localeCompare(b.number, 'pl', {
-      numeric: true,
-      sensitivity: 'base'
-    })
-  })
+  return sortApartments(filteredApartments.value, selectedSort.value)
 })
 
 const changeSortWithFlip = async (newSort) => {
