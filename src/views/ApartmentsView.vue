@@ -17,6 +17,8 @@ import { useSavedSearches } from '../composables/useSavedSearches'
 import { downloadApartmentCsv } from '../utils/downloadApartmentCsv'
 
 import { useToastStore } from '../stores/toast'
+import { isApartmentSort } from '../constants/apartmentSort'
+
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
 
@@ -77,18 +79,9 @@ const currentPage = ref(Math.max(1, Math.floor(pageFromQuery ?? 1)))
 
 let isSyncingFiltersFromQuery = false
 
-const availableSortValues = [
-  'default',
-  'price-asc',
-  'price-desc',
-  'area-asc',
-  'area-desc',
-  'price-per-meter-asc'
-]
-
 const sortQueryValue = getQueryValue(route.query.sort)
 
-if (availableSortValues.includes(sortQueryValue)) {
+if (isApartmentSort(sortQueryValue)) {
   selectedSort.value = sortQueryValue
 }
 
@@ -578,9 +571,7 @@ const syncFiltersFromQuery = (query) => {
 
   const querySort = getQueryValue(query.sort)
 
-  selectedSort.value = availableSortValues.includes(querySort)
-    ? querySort
-    : 'default'
+  selectedSort.value = isApartmentSort(querySort) ? querySort : 'default'
 
   const queryView = getQueryValue(query.view)
 
