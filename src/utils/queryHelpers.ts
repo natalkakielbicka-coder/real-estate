@@ -19,3 +19,16 @@ export const getQueryNumber = (value: QueryValue): number | null => {
 
   return Number.isFinite(numberValue) && numberValue >= 0 ? numberValue : null
 }
+
+export const getQueryValues = (value: QueryValue): string[] => {
+  const values = Array.isArray(value) ? value : [value]
+
+  return [
+    ...new Set(
+      values
+        .flatMap((item) => item?.split(',') ?? [])
+        .map((item) => item.trim())
+        .filter((item) => item !== '')
+    )
+  ]
+}
