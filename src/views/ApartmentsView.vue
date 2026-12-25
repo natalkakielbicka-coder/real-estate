@@ -18,7 +18,7 @@ import { downloadApartmentCsv } from '../utils/downloadApartmentCsv'
 
 import { useToastStore } from '../stores/toast'
 import { isApartmentSort } from '../constants/apartmentSort'
-import { getQueryValue } from '../utils/queryHelpers'
+import { getQueryValue, getQueryNumber } from '../utils/queryHelpers'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -55,17 +55,6 @@ const getQueryValues = (value) => {
   const queryValue = Array.isArray(value) ? value[0] : value
 
   return queryValue.split(',')
-}
-
-const getQueryNumber = (value) => {
-  if (value === undefined || value === '') {
-    return null
-  }
-
-  const queryValue = getQueryValue(value)
-  const numberValue = Number(queryValue)
-
-  return Number.isFinite(numberValue) && numberValue >= 0 ? numberValue : null
 }
 
 const ITEMS_PER_PAGE = 9
