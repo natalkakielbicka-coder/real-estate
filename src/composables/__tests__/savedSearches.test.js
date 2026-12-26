@@ -143,4 +143,114 @@ describe('Saved searches', () => {
     expect(savedSearches.value).toHaveLength(1)
     expect(savedSearches.value[0].name).toBe('Pierwsze')
   })
+
+  it('rejects empty search names', async () => {
+    const { saveSearch, savedSearches } = await loadComposable()
+
+    const result = saveSearch('   ', {
+      rooms: '2'
+    })
+
+    expect(result.success).toBe(false)
+    expect(savedSearches.value).toHaveLength(0)
+  })
+
+  it('rejects names longer than 60 characters', async () => {
+    const { saveSearch, savedSearches } = await loadComposable()
+
+    const result = saveSearch('a'.repeat(61), {
+      rooms: '2'
+    })
+
+    expect(result.success).toBe(false)
+    expect(savedSearches.value).toHaveLength(0)
+  })
+
+  it('rejects duplicate names regardless of case', async () => {
+    const { saveSearch, savedSearches } = await loadComposable()
+
+    saveSearch('Kraków', { rooms: '2' })
+
+    const result = saveSearch('  KRAKÓW  ', {
+      rooms: '3'
+    })
+
+    expect(result.success).toBe(false)
+    expect(savedSearches.value).toHaveLength(1)
+  })
+
+  it('limits saved searches to ten entries', async () => {
+    const { saveSearch, savedSearches } = await loadComposable()
+
+    for (let index = 0; index < 10; index++) {
+      const result = saveSearch(`Search ${index}`, {
+        maxPrice: 500000 + index * 1000
+      })
+
+      expect(result.success).toBe(true)
+    }
+
+    const result = saveSearch('Additional search', {
+      maxPrice: 900000
+    })
+
+    expect(result.success).toBe(false)
+    expect(savedSearches.value).toHaveLength(10)
+  })
+
+  it('ignores unsupported query properties', async () => {
+    const { saveSearch, savedSearches } = await loadComposable()
+
+    saveSearch('Test', {
+      rooms: '2',
+      page: 5,
+      unknownField: 'test',
+      maxPrice: Infinity,
+      city: ''
+    })
+
+    expect(savedSearches.value[0].query).toEqual({
+      rooms: '2'
+    })
+  })
+
+  it('removes duplicate identifiers when restoring searches', async () => {
+    const storage = createStorage(
+      JSON.stringify([
+        {
+          id: '1',
+          name: 'First',
+          query: { rooms: '2' }
+        },
+        {
+          id: '1',
+          name: 'Duplicate',
+          query: { rooms: '3' }
+        }
+      ])
+    )
+
+    const { savedSearches } = await loadComposable(storage)
+
+    expect(savedSearches.value).toHaveLength(1)
+    expect(savedSearches.value[0].name).toBe('First')
+  })
+
+  it('preserves searches when removing fails', async () => {
+    const storage = createStorage()
+
+    const { saveSearch, removeSearch, savedSearches } =
+      await loadComposable(storage)
+
+    saveSearch('First', { rooms: '2' })
+
+    storage.setItem = () => {
+      throw new Error('Storage unavailable')
+    }
+
+    const result = removeSearch(savedSearches.value[0].id)
+
+    expect(result.success).toBe(false)
+    expect(savedSearches.value).toHaveLength(1)
+  })
 })
