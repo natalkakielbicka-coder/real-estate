@@ -30,6 +30,7 @@ import {
   getQueryValues
 } from '../utils/queryHelpers'
 import { sortApartments } from '../utils/sortApartments'
+import { isApartmentViewMode } from '../constants/apartmentViewModes'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -120,8 +121,6 @@ selectedOutdoorSpaces.value = getQueryValues(route.query.outdoorSpace).filter(
 
 onlyWithParking.value = route.query.parking === '1'
 onlyWithStorage.value = route.query.storage === '1'
-
-const availableViewModes = ['grid', 'list', 'table', 'plan', 'map']
 
 const isFiltersOpen = ref(false)
 const filtersPanel = ref(null)
@@ -289,7 +288,7 @@ const viewTransitionContainer = ref(null)
 const initialViewMode = getQueryValue(route.query.view)
 
 const viewMode = ref(
-  availableViewModes.includes(initialViewMode) ? initialViewMode : 'grid'
+  isApartmentViewMode(initialViewMode) ? initialViewMode : 'grid'
 )
 
 watch(
@@ -558,7 +557,7 @@ const syncFiltersFromQuery = (query) => {
 
   const queryView = getQueryValue(query.view)
 
-  viewMode.value = availableViewModes.includes(queryView) ? queryView : 'grid'
+  viewMode.value = isApartmentViewMode(queryView) ? queryView : 'grid'
 
   const queryPage = getQueryNumber(query.page)
 
