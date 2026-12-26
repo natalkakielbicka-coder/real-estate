@@ -32,6 +32,7 @@ import {
 import { sortApartments } from '../utils/sortApartments'
 import { isApartmentViewMode } from '../constants/apartmentViewModes'
 import { buildApartmentQuery } from '../utils/buildApartmentQuery'
+import { matchesApartmentFilters } from '../utils/filterApartments'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -616,6 +617,30 @@ const usesPagination = computed(() => {
   return ['grid', 'list', 'table'].includes(viewMode.value)
 })
 
+const apartmentFilters = computed(() => {
+  const floorPlan = selectedFloorPlan.value
+
+  return {
+    cities: selectedCities.value,
+    rooms: selectedRooms.value,
+    floors: selectedFloors.value,
+    statuses: selectedStatuses.value,
+    outdoorSpaces: selectedOutdoorSpaces.value,
+    onlyWithParking: onlyWithParking.value,
+    onlyWithStorage: onlyWithStorage.value,
+    minPrice: minPrice.value,
+    maxPrice: maxPrice.value,
+    planFloor:
+      viewMode.value === 'plan' && floorPlan
+        ? {
+            investmentId: floorPlan.investmentId,
+            building: floorPlan.building,
+            floor: Number(selectedFloorNumber.value)
+          }
+        : null
+  }
+})
+
 const filtersQuery = computed(() => {
   return buildApartmentQuery({
     filters: apartmentFilters.value,
@@ -738,30 +763,6 @@ const statuses = [
     label: 'Sprzedane'
   }
 ]
-
-const apartmentFilters = computed(() => {
-  const floorPlan = selectedFloorPlan.value
-
-  return {
-    cities: selectedCities.value,
-    rooms: selectedRooms.value,
-    floors: selectedFloors.value,
-    statuses: selectedStatuses.value,
-    outdoorSpaces: selectedOutdoorSpaces.value,
-    onlyWithParking: onlyWithParking.value,
-    onlyWithStorage: onlyWithStorage.value,
-    minPrice: minPrice.value,
-    maxPrice: maxPrice.value,
-    planFloor:
-      viewMode.value === 'plan' && floorPlan
-        ? {
-            investmentId: floorPlan.investmentId,
-            building: floorPlan.building,
-            floor: Number(selectedFloorNumber.value)
-          }
-        : null
-  }
-})
 
 const apartmentMatchesFilters = (apartment, ignoredFilter = null) => {
   return matchesApartmentFilters(
