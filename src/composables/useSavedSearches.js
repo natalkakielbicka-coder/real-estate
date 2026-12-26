@@ -1,26 +1,13 @@
 import { readonly, ref } from 'vue'
 import { normalizeQuery, getQuerySignature } from '../utils/savedSearchQuery'
-
-const STORAGE_KEY = 'real-estate-saved-searches'
-const MAX_SAVED_SEARCHES = 10
+import {
+  MAX_SAVED_SEARCHES,
+  readSavedSearches,
+  writeSavedSearches
+} from '../utils/savedSearchStorage'
 
 const savedSearches = ref([])
 let isLoaded = false
-
-const isValidSearch = (search) => {
-  return (
-    search !== null &&
-    typeof search === 'object' &&
-    typeof search.id === 'string' &&
-    search.id.length > 0 &&
-    typeof search.name === 'string' &&
-    search.name.trim().length > 0 &&
-    search.name.trim().length <= 60 &&
-    search.query !== null &&
-    typeof search.query === 'object' &&
-    !Array.isArray(search.query)
-  )
-}
 
 const loadSearches = () => {
   if (isLoaded || typeof window === 'undefined') {
@@ -28,32 +15,7 @@ const loadSearches = () => {
   }
 
   try {
-    const storedValue = window.localStorage.getItem(STORAGE_KEY)
-    const parsedValue = storedValue ? JSON.parse(storedValue) : []
-
-    if (!Array.isArray(parsedValue)) {
-      isLoaded = true
-      return
-    }
-
-    const ids = new Set()
-
-    savedSearches.value = parsedValue
-      .filter(isValidSearch)
-      .filter((search) => {
-        if (ids.has(search.id)) {
-          return false
-        }
-
-        ids.add(search.id)
-        return true
-      })
-      .slice(0, MAX_SAVED_SEARCHES)
-      .map((search) => ({
-        id: search.id,
-        name: search.name.trim(),
-        query: normalizeQuery(search.query)
-      }))
+    savedSearches.value = readSavedSearches(window.localStorage)
 
     isLoaded = true
   } catch {
@@ -63,7 +25,7 @@ const loadSearches = () => {
 
 const persistSearches = (nextSearches) => {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSearches))
+    writeSavedSearches(window.localStorage, nextSearches)
 
     savedSearches.value = nextSearches
 
