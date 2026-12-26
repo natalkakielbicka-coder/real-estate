@@ -1,65 +1,11 @@
 import { readonly, ref } from 'vue'
+import { normalizeQuery, getQuerySignature } from '../utils/savedSearchQuery'
 
 const STORAGE_KEY = 'real-estate-saved-searches'
 const MAX_SAVED_SEARCHES = 10
 
-const allowedQueryKeys = [
-  'city',
-  'rooms',
-  'floors',
-  'status',
-  'outdoorSpace',
-  'parking',
-  'storage',
-  'minPrice',
-  'maxPrice',
-  'floor',
-  'sort',
-  'view'
-]
-
 const savedSearches = ref([])
 let isLoaded = false
-
-const normalizeQuery = (query) => {
-  const normalized = {}
-
-  for (const key of allowedQueryKeys) {
-    const value = query[key]
-
-    if (typeof value !== 'string' && typeof value !== 'number') {
-      continue
-    }
-
-    if (typeof value === 'number' && !Number.isFinite(value)) {
-      continue
-    }
-
-    if (String(value).trim() !== '') {
-      normalized[key] = String(value)
-    }
-  }
-
-  return normalized
-}
-
-const multipleValueKeys = ['city', 'rooms', 'floors', 'status', 'outdoorSpace']
-
-const getQuerySignature = (query) => {
-  const normalized = normalizeQuery(query)
-
-  const entries = Object.entries(normalized).map(([key, value]) => {
-    if (!multipleValueKeys.includes(key)) {
-      return [key, value]
-    }
-
-    const sortedValues = [...new Set(value.split(','))].sort()
-
-    return [key, sortedValues.join(',')]
-  })
-
-  return JSON.stringify(entries)
-}
 
 const isValidSearch = (search) => {
   return (
