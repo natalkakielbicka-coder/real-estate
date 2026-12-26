@@ -34,7 +34,7 @@ const loadComposable = async (storage = createStorage()) => {
     randomUUID
   })
 
-  const { useSavedSearches } = await import('../useSavedSearches.js')
+  const { useSavedSearches } = await import('../useSavedSearches')
 
   return useSavedSearches()
 }

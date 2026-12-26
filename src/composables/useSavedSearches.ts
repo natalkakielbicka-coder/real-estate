@@ -1,15 +1,22 @@
 import { readonly, ref } from 'vue'
+
+import type { ApartmentQuery } from '../types/query'
+
+import type { SavedSearch, SavedSearchResult } from '../types/savedSearch'
+
 import { normalizeQuery, getQuerySignature } from '../utils/savedSearchQuery'
+
 import {
   MAX_SAVED_SEARCHES,
   readSavedSearches,
   writeSavedSearches
 } from '../utils/savedSearchStorage'
 
-const savedSearches = ref([])
+const savedSearches = ref<SavedSearch[]>([])
+
 let isLoaded = false
 
-const loadSearches = () => {
+const loadSearches = (): void => {
   if (isLoaded || typeof window === 'undefined') {
     return
   }
@@ -23,7 +30,7 @@ const loadSearches = () => {
   }
 }
 
-const persistSearches = (nextSearches) => {
+const persistSearches = (nextSearches: SavedSearch[]): SavedSearchResult => {
   try {
     writeSavedSearches(window.localStorage, nextSearches)
 
@@ -41,7 +48,10 @@ const persistSearches = (nextSearches) => {
 export const useSavedSearches = () => {
   loadSearches()
 
-  const saveSearch = (name, query) => {
+  const saveSearch = (
+    name: string,
+    query: ApartmentQuery
+  ): SavedSearchResult => {
     const trimmedName = typeof name === 'string' ? name.trim() : ''
 
     if (!trimmedName) {
@@ -58,12 +68,11 @@ export const useSavedSearches = () => {
       }
     }
 
-    const nameExists = savedSearches.value.some((search) => {
-      return (
+    const nameExists = savedSearches.value.some(
+      (search) =>
         search.name.toLocaleLowerCase('pl-PL') ===
         trimmedName.toLocaleLowerCase('pl-PL')
-      )
-    })
+    )
 
     if (nameExists) {
       return {
@@ -87,11 +96,12 @@ export const useSavedSearches = () => {
     }
 
     const normalizedQuery = normalizeQuery(query)
+
     const querySignature = getQuerySignature(normalizedQuery)
 
-    const matchingSearch = savedSearches.value.find((search) => {
-      return getQuerySignature(search.query) === querySignature
-    })
+    const matchingSearch = savedSearches.value.find(
+      (search) => getQuerySignature(search.query) === querySignature
+    )
 
     if (matchingSearch) {
       return {
@@ -100,7 +110,7 @@ export const useSavedSearches = () => {
       }
     }
 
-    const search = {
+    const search: SavedSearch = {
       id: crypto.randomUUID(),
       name: trimmedName,
       query: normalizedQuery
@@ -109,10 +119,10 @@ export const useSavedSearches = () => {
     return persistSearches([search, ...savedSearches.value])
   }
 
-  const removeSearch = (id) => {
-    const nextSearches = savedSearches.value.filter((search) => {
-      return search.id !== id
-    })
+  const removeSearch = (id: string): SavedSearchResult => {
+    const nextSearches = savedSearches.value.filter(
+      (search) => search.id !== id
+    )
 
     return persistSearches(nextSearches)
   }
