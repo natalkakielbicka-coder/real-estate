@@ -31,6 +31,7 @@ import {
 } from '../utils/queryHelpers'
 import { sortApartments } from '../utils/sortApartments'
 import { isApartmentViewMode } from '../constants/apartmentViewModes'
+import { buildApartmentQuery } from '../utils/buildApartmentQuery'
 
 const { showToast } = useToastStore()
 const { savedSearches, saveSearch, removeSearch } = useSavedSearches()
@@ -616,51 +617,13 @@ const usesPagination = computed(() => {
 })
 
 const filtersQuery = computed(() => {
-  return {
-    city:
-      selectedCities.value.length > 0
-        ? selectedCities.value.join(',')
-        : undefined,
-
-    rooms:
-      selectedRooms.value.length > 0
-        ? selectedRooms.value.join(',')
-        : undefined,
-
-    floors:
-      selectedFloors.value.length > 0
-        ? selectedFloors.value.join(',')
-        : undefined,
-
-    status:
-      selectedStatuses.value.length > 0
-        ? selectedStatuses.value.join(',')
-        : undefined,
-
-    outdoorSpace:
-      selectedOutdoorSpaces.value.length > 0
-        ? selectedOutdoorSpaces.value.join(',')
-        : undefined,
-
-    parking: onlyWithParking.value ? '1' : undefined,
-
-    storage: onlyWithStorage.value ? '1' : undefined,
-
-    minPrice: minPrice.value ?? undefined,
-
-    maxPrice: maxPrice.value ?? undefined,
-
-    floor: viewMode.value === 'plan' ? selectedFloorNumber.value : undefined,
-
-    sort: selectedSort.value !== 'default' ? selectedSort.value : undefined,
-
-    view: viewMode.value !== 'grid' ? viewMode.value : undefined,
-
-    page:
-      usesPagination.value && currentPage.value > 1
-        ? currentPage.value
-        : undefined
-  }
+  return buildApartmentQuery({
+    filters: apartmentFilters.value,
+    sort: selectedSort.value,
+    view: viewMode.value,
+    selectedFloor: selectedFloorNumber.value,
+    page: currentPage.value
+  })
 })
 
 const handleSaveSearch = () => {
