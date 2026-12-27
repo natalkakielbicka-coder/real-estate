@@ -1,5 +1,5 @@
 import type { Apartment } from '../types/apartment'
-import type { ApartmentsApiResponse } from '../types/apartmentApi'
+import { parseApartmentsResponse } from './validateApartments'
 
 const APARTMENTS_API_URL =
   import.meta.env.VITE_APARTMENTS_API_URL || '/api/apartments'
@@ -19,7 +19,7 @@ export const fetchApartments = async (
     throw new Error(`Nie udało się pobrać mieszkań. HTTP ${response.status}`)
   }
 
-  const result: ApartmentsApiResponse = await response.json()
+  const result: unknown = await response.json()
 
-  return result.data
+  return parseApartmentsResponse(result).data
 }
