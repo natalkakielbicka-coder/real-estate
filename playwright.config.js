@@ -23,9 +23,18 @@ export default defineConfig({
     }
   ],
 
-  webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
-    url: 'http://127.0.0.1:5173/real-estate/',
-    reuseExistingServer: false
-  }
+  webServer: [
+    {
+      command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+      url: 'http://127.0.0.1:5173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60000
+    },
+    {
+      command: 'npm run start:api',
+      url: 'http://127.0.0.1:3001/api/apartments',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60000
+    }
+  ]
 })
